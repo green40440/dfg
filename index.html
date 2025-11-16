@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookie Puncher — All Secrets Unlocked</title>
+<style>
+  body {
+    font-family: sans-serif;
+    background: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  #cookie {
+    font-size: 150px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s;
+  }
+  #shop {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .item {
+    background: #333;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .item:hover { background: #444; }
+  #achievements { margin-top: 20px; }
+  .golden { color: gold; animation: spin 1s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<h1>Cookie Puncher — All Secrets Unlocked</h1>
+<div id="cookie">🍪</div>
+<div>Cookies: <span id="cookies">999999999</span></div>
+<div id="shop"></div>
+<div id="achievements"></div>
+
+<script>
+const cookieEl = document.getElementById("cookie");
+const cookiesEl = document.getElementById("cookies");
+const shopEl = document.getElementById("shop");
+const achEl = document.getElementById("achievements");
+
+let cookies = 999999999; // All secrets unlocked
+let cps = 0; // cookies per second
+let clickMultiplier = 100; // clicks are extremely powerful
+let achievements = new Set();
+
+// --- SECRET ITEMS ---
+const secretItems = [
+  { name: "Golden Cookie", emoji: "✨", cost: 0, cps: 10000 },
+  { name: "Rainbow Cookie", emoji: "🌈", cost: 0, cps: 5000 },
+  { name: "Cookie Dragon", emoji: "🐉", cost: 0, cps: 100000 },
+  { name: "Ethereal Cursor", emoji: "🖱️", cost: 0, cps: 1000 },
+  { name: "Pixel Cookie", emoji: "🟦", cost: 0, cps: 500 },
+  { name: "Quantum Cookie", emoji: "🪐", cost: 0, cps: 20000 }
+];
+
+// --- ADD SHOP ITEMS ---
+secretItems.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "item";
+  div.innerHTML = `${item.emoji} ${item.name} <br> CPS: ${item.cps}`;
+  div.onclick = () => { cps += item.cps; alert(item.name + " activated!"); };
+  shopEl.appendChild(div);
+});
+
+// --- CLICK COOKIE ---
+cookieEl.onclick = () => {
+  cookies += clickMultiplier;
+  cookiesEl.textContent = cookies;
+  cookieEl.style.transform = "scale(1.2)";
+  setTimeout(() => cookieEl.style.transform = "scale(1)", 100);
+
+  checkRandomEvents();
+  unlockAchievements();
+};
+
+// --- RANDOM EVENTS ---
+function checkRandomEvents() {
+  const chance = Math.random();
+  if(chance < 0.05) spawnGoldenCookie();
+  else if(chance < 0.08) spawnRainbowCookie();
+  else if(chance < 0.1) spawnMeteorCookie();
+}
+
+function spawnGoldenCookie() {
+  const gc = document.createElement("div");
+  gc.textContent = "✨";
+  gc.className = "golden";
+  gc.style.position = "absolute";
+  gc.style.left = Math.random()*80 + "%";
+  gc.style.top = Math.random()*80 + "%";
+  gc.style.fontSize = "50px";
+  document.body.appendChild(gc);
+  gc.onclick = () => {
+    cookies += 1000000;
+    cookiesEl.textContent = cookies;
+    document.body.removeChild(gc);
+    alert("Golden Cookie bonus!");
+  };
+  setTimeout(() => { if(gc.parentElement) gc.remove(); }, 5000);
+}
+
+function spawnRainbowCookie() {
+  const rc = document.createElement("div");
+  rc.textContent = "🌈";
+  rc.style.position = "absolute";
+  rc.style.left = Math.random()*80 + "%";
+  rc.style.top = Math.random()*80 + "%";
+  rc.style.fontSize = "50px";
+  document.body.appendChild(rc);
+  rc.onclick = () => {
+    clickMultiplier *= 2;
+    setTimeout(() => clickMultiplier /= 2, 30000);
+    document.body.removeChild(rc);
+    alert("Rainbow Cookie! Clicks doubled for 30 seconds.");
+  };
+  setTimeout(() => { if(rc.parentElement) rc.remove(); }, 5000);
+}
+
+function spawnMeteorCookie() {
+  const mc = document.createElement("div");
+  mc.textContent = "☄️";
+  mc.style.position = "absolute";
+  mc.style.left = Math.random()*80 + "%";
+  mc.style.top = "0%";
+  mc.style.fontSize = "50px";
+  document.body.appendChild(mc);
+
+  let pos = 0;
+  const fall = setInterval(() => {
+    pos += 5;
+    mc.style.top = pos + "%";
+    if(pos >= 80) { clearInterval(fall); mc.remove(); }
+  }, 50);
+
+  mc.onclick = () => {
+    cookies += 500000;
+    cookiesEl.textContent = cookies;
+    mc.remove();
+    clearInterval(fall);
+    alert("Meteor Cookie clicked!");
+  };
+}
+
+// --- ACHIEVEMENTS ---
+function unlockAchievements() {
+  const allAchievements = [
+    { name: "First Secret", condition: () => true },
+    { name: "Click Master", condition: () => cookies > 1000000 },
+    { name: "Lucky 77", condition: () => cookies % 77 === 0 },
+    { name: "Flapflap Fanatic", condition: () => cookies > 5000000 },
+    { name: "Eternal Baker", condition: () => true }
+  ];
+  allAchievements.forEach(a => {
+    if(a.condition() && !achievements.has(a.name)) {
+      achievements.add(a.name);
+      const div = document.createElement("div");
+      div.textContent = "🏆 " + a.name;
+      achEl.appendChild(div);
+    }
+  });
+}
+
+// --- AUTO CPS LOOP ---
+setInterval(() => {
+  cookies += cps;
+  cookiesEl.textContent = cookies;
+  unlockAchievements();
+}, 1000);
+
+// --- EASTER EGGS ---
+document.addEventListener("keydown", e => {
+  if(e.key.toUpperCase() === "F") flapFlap();
+  if(e.key.toUpperCase() === "N") spawnShadowCookie();
+});
+
+function flapFlap() {
+  alert("🐦 FlapFlap activated!");
+}
+
+function spawnShadowCookie() {
+  const sc = document.createElement("div");
+  sc.textContent = "🌑";
+  sc.style.position = "absolute";
+  sc.style.left = Math.random()*80 + "%";
+  sc.style.top = Math.random()*80 + "%";
+  sc.style.fontSize = "50px";
+  document.body.appendChild(sc);
+  sc.onclick = () => {
+    cookies += 100000;
+    cookiesEl.textContent = cookies;
+    sc.remove();
+    alert("Shadow Cookie clicked!");
+  };
+}
+</script>
+</body>
+</html>
